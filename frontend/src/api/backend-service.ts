@@ -1,6 +1,6 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionEventResult, ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +66,12 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+/** 只读回查一条记录已确认动作的真实落库顺序。 */
+export async function loadActionEvents(key: string, id: number): Promise<ActionEventResult> {
+  const response = await request(`/api/${key}/${id}/events`)
+  if (!response.ok) throw new Error('动作流水读取失败')
   return await response.json()
 }

@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 
 from app.schemas import ActionPayload, ActionResult, EntryPayload, PageResult
 from app.services import service_for
+from app.store import store
 
 router = APIRouter(prefix="/api", tags=["业务资源"])
 
@@ -80,6 +81,19 @@ def get_entry(module: str, entry_id: int) -> dict[str, Any]:
     if entry is None:
         raise HTTPException(status_code=404, detail=f"{service.ENTITY} {entry_id} 不存在或已归档")
     return entry
+
+
+@router.get("/{module}/{entry_id}/events")
+def list_action_events(module: str, entry_id: int) -> dict[str, Any]:
+    """只读回查：按真实落库顺序返回该记录上已确认的动作流水。"""
+    service = require_service(module)
+    if service.get_entry(entry_id) is None:
+        raise HTTPException(status_code=404, detail=f"{service.ENTITY} {entry_id} 不存在或已归档")
+    return {
+        "module": module,
+        "entry_id": entry_id,
+        "events": store.events(module, entry_id),
+    }
 
 
 @router.post("/{module}", response_model=ActionResult)

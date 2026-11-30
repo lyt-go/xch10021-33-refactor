@@ -18,7 +18,8 @@
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
-│   └── app/store.py          内存数据仓库与示例数据
+│   ├── app/concurrency.py       记录级分段锁与动作生命周期钩子
+│   └── app/store.py          SQLite 仓库、短事务边界与动作流水
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -75,3 +76,7 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+- 读路径只读已落库数据；写动作按「模块 + 记录」分段加锁，仅在最终落库时开启
+  短事务并以记录版本号做乐观并发控制，旧快照不能覆写已确认结果。
+- `GET /api/{module}/{entry_id}/events` 为只读接口，按真实落库顺序返回该记录
+  已确认动作的流水（含动作名、落库状态和全局序号）。

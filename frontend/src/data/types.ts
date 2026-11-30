@@ -33,6 +33,19 @@ export type ActionResult = {
   message: string
 }
 
+export type ActionEvent = {
+  seq: number
+  action: string
+  status: string
+  created_at: string
+}
+
+export type ActionEventResult = {
+  module: string
+  entry_id: number
+  events: ActionEvent[]
+}
+
 export type OverviewResult = {
   cards: { label: string; value: number }[]
   modules: { name: string; created: number; pending: number; abnormal: number }[]
